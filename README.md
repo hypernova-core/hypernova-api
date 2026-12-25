@@ -2,7 +2,7 @@
 
 The official Python and Node.js packages for the [Hypernova Public API](https://hypernova.xyz/docs/api/overview), with runnable examples on top. Clone the repo, set a read key, and you can list your accounts, read their balance, positions, orders and trades, and watch them change live. With a write key the client also places and cancels orders, and one example places an order when you tell it to.
 
-Each language has one package with no dependencies, and each example is a short file that imports it. To use a package in your own project, [install it pinned to a commit](#use-the-package-in-your-own-code).
+Each language has one package with no dependencies, and each example is a short file that imports it. To use a package in your own project, [install it from PyPI or npm](#use-the-package-in-your-own-code).
 
 | | Python | Node.js |
 | --- | --- | --- |
@@ -373,19 +373,15 @@ Each suite also checks the client against [`contract/openapi.json`](contract/ope
 
 Maintainers only. Merging a pull request never publishes anything: a release starts when a maintainer runs the `Release` workflow from `main`. Each package has its own version, and a run releases only a package whose version is not released yet.
 
-1. Open a pull request that bumps the version of each package that changed, in `python/pyproject.toml`, `node/package.json` or both, and merge it. For the first release of a package, that pull request also changes the install section to `pip install hypernova-api` or `npm install hypernova-api` and removes the note that the package is not on PyPI or npm.
+1. Open a pull request that bumps the version of each package that changed, in `python/pyproject.toml`, `node/package.json` or both, and merge it.
 2. In the **Actions** tab, choose `Release`, then **Run workflow** on `main`.
 3. For each package whose tag, `python-v<version>` or `node-v<version>`, does not exist yet, the workflow builds the package, publishes it to PyPI or npm, and tags the commit with a GitHub Release. A package whose tag exists is skipped. If both tags exist, the run stops: bump a version first.
 
 The workflow publishes through trusted publishing: PyPI and npm accept the workflow itself, so no token is stored in the repo. The two packages are released separately, so a failure in one does not stop the other. If a run fails partway, use **Re-run failed jobs**. A version number can never be reused once published: if a release is wrong, fix it and release the next version.
 
-npm accepts the workflow only for a package that already exists. Before the first npm release, make the repository public, then publish a placeholder by hand from a clone of `main` and allow the workflow to publish. This needs npm 11.15 or later, and two-factor authentication on your npm account. Push no tag:
+npm publishes from the workflow only once it is allowed to. Allow it once, from an account that can publish `hypernova-api`, with npm 11.15 or later and two-factor authentication:
 
 ```bash
-cd node
-npm version 0.0.1 --no-git-tag-version
-npm publish
-git checkout package.json
 npm trust github hypernova-api --file release.yml --repo hypernova-core/hypernova-api --env release --allow-publish
 ```
 
