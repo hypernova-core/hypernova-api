@@ -145,28 +145,17 @@ order 5f0c2a9e-3b1d-4c7a-9e21-0d6f8a4b7c11 ORDER_STATUS_OPEN
 
 ## Use the package in your own code
 
-The examples run from the clone with nothing installed. To import the package from your own project, install it from this repo with Git, pinned to one commit:
+The examples run from the clone with nothing installed. To use the package in your own project, install it from PyPI or npm:
 
 ```bash
-pip install "git+https://github.com/hypernova-core/hypernova-api@<commit>#subdirectory=python"
+pip install hypernova-api
 ```
 
 ```bash
-npm install "git+https://github.com/hypernova-core/hypernova-api.git#<commit>::path:node"
+npm install hypernova-api
 ```
 
-Put the full 40-character id of the commit you want in place of `<commit>`. This prints the newest one on `main`:
-
-```bash
-git ls-remote https://github.com/hypernova-core/hypernova-api.git main
-```
-
-- Both need `git` on the machine. pip builds the package from the `python` folder at that commit, and npm installs the `node` folder: that is what `#subdirectory=python` and `::path:node` say.
-- npm needs the full id. Given a tag, a branch or a shortened id it loses the `node` folder and the install fails. This needs npm 11.11 or later: the npm that came with Node.js before 24.14.1 ignores `::path:node` and fails.
-- npm 12 refuses packages from Git until the project allows them. Put `allow-git=root` in the `.npmrc` beside your `package.json`, for `npm ci` as well as the install.
-- npm writes the commit into `package.json` and your lockfile, so `npm ci` installs the same code again. In a requirements file, write the pip address as `hypernova-api @ git+https://…`.
-- To move to newer code, install again with a newer commit id.
-- The distribution is named `hypernova-api` in both languages, and the Python import is `hypernova_api`. The packages are not on PyPI or npm, so a bare `pip install hypernova-api` or `npm install hypernova-api` does not get them.
+- The distribution is named `hypernova-api` in both languages, and the Python import is `hypernova_api`.
 - To work on a package itself, install it from a clone by its path instead: `pip install /path/to/hypernova-api/python` or `npm install /path/to/hypernova-api/node`.
 
 Then import it by name, as the examples do:

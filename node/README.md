@@ -6,7 +6,9 @@ It has no dependencies and needs Node.js 24 or later.
 
 ## Install
 
-The [guide](https://github.com/hypernova-core/hypernova-api#use-the-package-in-your-own-code) says how to install it.
+```bash
+npm install hypernova-api
+```
 
 ## Get a key
 
