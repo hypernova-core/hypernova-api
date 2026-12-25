@@ -1,0 +1,23 @@
+{
+  "name": "hypernova-api",
+  "version": "0.1.0",
+  "description": "Client for the Hypernova Public API",
+  "license": "MIT",
+  "homepage": "https://github.com/hypernova-core/hypernova-api#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hypernova-core/hypernova-api.git",
+    "directory": "node"
+  },
+  "type": "module",
+  "exports": "./src/index.mjs",
+  "files": [
+    "src"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}

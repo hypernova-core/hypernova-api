@@ -1,0 +1,93 @@
+name: Release
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  versions:
+    runs-on: ubuntu-latest
+    outputs:
+      python: ${{ steps.check.outputs.python }}
+      node: ${{ steps.check.outputs.node }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - id: check
+        name: Find the package versions that are not released yet
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          released() { gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$1" --silent 2>/dev/null; }
+          py=$(python3 -c 'import tomllib; print(tomllib.load(open("python/pyproject.toml", "rb"))["project"]["version"])')
+          js=$(jq -r .version node/package.json)
+          todo=0
+          if released "python-v$py"; then echo "python-v$py is already released"; else echo "python=$py" >> "$GITHUB_OUTPUT"; todo=1; fi
+          if released "node-v$js"; then echo "node-v$js is already released"; else echo "node=$js" >> "$GITHUB_OUTPUT"; todo=1; fi
+          [ "$todo" = 1 ] || { echo "Nothing to release: python-v$py and node-v$js already exist. Bump a version first."; exit 1; }
+
+  build-python:
+    needs: versions
+    if: needs.versions.outputs.python != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with: { python-version: '3.15' }
+      - run: python -m pip install build && python -m build python --outdir dist
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with: { name: python-dist, path: dist }
+
+  publish-pypi:
+    needs: build-python
+    environment: release
+    permissions:
+      id-token: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with: { name: python-dist, path: dist }
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
+
+  release-python:
+    needs: [versions, publish-pypi]
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh release create "python-v$VERSION" --target "$GITHUB_SHA" --title "Python $VERSION" --notes "https://github.com/$GITHUB_REPOSITORY/commits/python-v$VERSION/python" --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.versions.outputs.python }}
+
+  publish-npm:
+    needs: versions
+    if: needs.versions.outputs.node != ''
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+      - run: npm publish ./node
+
+  release-node:
+    needs: [versions, publish-npm]
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh release create "node-v$VERSION" --target "$GITHUB_SHA" --title "Node.js $VERSION" --notes "https://github.com/$GITHUB_REPOSITORY/commits/node-v$VERSION/node" --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.versions.outputs.node }}

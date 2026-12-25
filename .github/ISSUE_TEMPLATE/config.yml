@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/hypernova-core/hypernova-api/security/advisories/new
+    about: Report a vulnerability privately. Never open a public issue for one.
+  - name: Ask a question
+    url: https://discord.gg/PBvZbvRTrN
+    about: Questions about the API, your account or your keys belong in the Hypernova Discord.
+  - name: API reference
+    url: https://hypernova.xyz/docs/api/overview
+    about: The procedures, errors, rate limits and the stream.

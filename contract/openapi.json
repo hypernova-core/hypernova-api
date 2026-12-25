@@ -1,0 +1,2559 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Hypernova Public API",
+    "version": "v1",
+    "description": "Generated from public_api.proto, the contract. It describes the unary procedures: each is an HTTPS POST with a JSON body at the base URL you receive at onboarding. StreamAccountEvents uses stream framing that OpenAPI cannot describe, so it has no path here, and its event messages are under components. No request field is marked required, because the contract does not record that: a body that passes this schema can still be refused, and a missing field answers invalid_argument naming it. The API reference covers which fields each procedure needs, the stream, the HTTP status of each error code, error kinds and rate limits."
+  },
+  "components": {
+    "headers": {
+      "ErrorKind": {
+        "description": "Names the case of an error whose code covers several, so a client can branch on it rather than on the message. Only the errors the API reference lists under Error kinds carry it. Treat a kind you do not know as its code alone.",
+        "schema": {
+          "type": "string"
+        },
+        "example": "ORDER_ALREADY_FILLED"
+      }
+    },
+    "securitySchemes": {
+      "apiKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "An API key created in the app under Settings → API Keys."
+      }
+    },
+    "schemas": {
+      "connect.error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "examples": [
+              "not_found"
+            ],
+            "enum": [
+              "canceled",
+              "unknown",
+              "invalid_argument",
+              "deadline_exceeded",
+              "not_found",
+              "already_exists",
+              "permission_denied",
+              "resource_exhausted",
+              "failed_precondition",
+              "aborted",
+              "out_of_range",
+              "unimplemented",
+              "internal",
+              "unavailable",
+              "data_loss",
+              "unauthenticated"
+            ],
+            "description": "The status code, which should be an enum value of [google.rpc.Code][google.rpc.Code]."
+          },
+          "message": {
+            "type": "string",
+            "description": "A developer-facing error message, which should be in English. Any user-facing error message should be localized and sent in the [google.rpc.Status.details][google.rpc.Status.details] field, or localized by the client."
+          },
+          "details": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/connect.error_details.Any"
+            },
+            "description": "A list of messages that carry the error details. There is no limit on the number of messages."
+          }
+        },
+        "title": "Connect Error",
+        "additionalProperties": true,
+        "description": "Error type returned by Connect: https://connectrpc.com/docs/go/errors/#http-representation"
+      },
+      "connect.error_details.Any": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "A URL that acts as a globally unique identifier for the type of the serialized message. For example: `type.googleapis.com/google.rpc.ErrorInfo`."
+          },
+          "value": {
+            "type": "string",
+            "format": "byte",
+            "description": "The Protobuf message, serialized as bytes and base64-encoded. The specific message type is identified by the `type` field."
+          },
+          "debug": {
+            "type": "object",
+            "title": "Debug",
+            "additionalProperties": true,
+            "description": "Deserialized error detail payload. The 'type' field indicates the schema. This field is for easier debugging and should not be relied upon for application logic."
+          }
+        },
+        "additionalProperties": true,
+        "description": "Contains an arbitrary serialized message along with a @type that describes the type of the serialized message, with an additional debug field for ConnectRPC error details."
+      },
+      "google.protobuf.Timestamp": {
+        "type": "string",
+        "examples": [
+          "2023-01-15T01:30:15.01Z",
+          "2024-12-25T12:00:00Z"
+        ],
+        "format": "date-time",
+        "description": "A point in time in RFC 3339 format, with up to nanosecond precision. Output uses UTC (`Z`); input may use an offset from UTC."
+      },
+      "hypernova.services.publicapi.v1.Account": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "title": "account_id"
+          },
+          "type": {
+            "title": "type",
+            "$ref": "#/components/schemas/hypernova.services.publicapi.v1.AccountType"
+          },
+          "state": {
+            "title": "state",
+            "$ref": "#/components/schemas/hypernova.services.publicapi.v1.AccountState"
+          },
+          "assetClass": {
+            "title": "asset_class",
+            "$ref": "#/components/schemas/hypernova.services.publicapi.v1.AssetClass"
+          },
+          "startingBalance": {
+            "type": "string",
+            "title": "starting_balance"
+          },
+          "createdAt": {
+            "title": "created_at",
+            "$ref": "#/components/schemas/google.protobuf.Timestamp"
+          },
+          "activatedAt": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/google.protobuf.Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "activated_at"
+          },
+          "dailyLoss": {
+            "title": "daily_loss",
+            "description": "Assessment rule progress: unset when there is no live portfolio or breach snapshot to compute it from; never reported as zeros.\n daily_loss is also unset when the account has no daily loss limit.",
+            "$ref": "#/components/schemas/hypernova.services.publicapi.v1.DrawdownProgress"
+          },
+          "maxDrawdown": {
+            "title": "max_drawdown",
+            "$ref": "#/components/schemas/hypernova.services.publicapi.v1.DrawdownProgress"
+          },
+          "profitTarget": {
+            "title": "profit_target",
+            "description": "Unset on a funded account, which has no profit target.",
+            "$ref": "#/components/schemas/hypernova.services.publicapi.v1.ProfitTargetProgress"
+          },
+          "dailyPnl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "title": "daily_pnl",
+            "description": "Signed USD change from start_of_day_equity, with payouts applied today added back. Unset without a current UTC-day figure."
+          },
+          "startOfDayBalance": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "title": "start_of_day_balance",
+            "description": "USD cash balance at rollover, used to calculate the daily loss limit."
+          },
+          "ruleProgressAt": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/google.protobuf.Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "rule_progress_at",
+            "description": "Time of the portfolio update the rule progress is derived from; for a failed account, the update its breach was judged on."
+          },
+          "riskLevel": {
+            "title": "risk_level",
+            "description": "The level of the rules the account runs under; UNSPECIFIED means the level is unknown to this API version, never a level of its own.",
+            "$ref": "#/components/schemas/hypernova.services.publicapi.v1.RiskLevel"
+          },
+          "startOfDayEquity": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "title": "start_of_day_equity",
+            "description": "USD equity at the first priced portfolio update of the UTC day, including unrealized P&L on open positions."
+          }
+        },
+        "title": "Account",
+        "additionalProperties": true
+      },
+      "hypernova.services.publicapi.v1.AccountEvent": {
+        "type": "object",
+        "not": {
+          "allOf": [
+            {
+              "anyOf": [
+                {
+                  "required": [
+                    "account"
+                  ]
+                },
+                {
+                  "required": [
+                    "balance"
+                  ]
+                },
+                {
+                  "required": [
+                    "positions"
+                  ]
+                },
+                {
+                  "required": [
+                    "openOrders"
+                  ]
+                },
+                {
+                  "required": [
+                    "order"
+                  ]
+                },
+                {
+                  "required": [
+                    "orderCancelled"
+                  ]
+                },
+                {
+                  "required": [
+                    "trade"
+                  ]
+                },
+                {
+                  "required": [
+                    "ready"
+                  ]
+                },
+                {
+                  "required": [
+                    "heartbeat"
+                  ]
+                }
+              ]
+            },
+            {
+              "not": {
+                "oneOf": [
+                  {
+                    "required": [
+                      "account"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "balance"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "positions"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "openOrders"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "order"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "orderCancelled"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "trade"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "ready"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "heartbeat"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "properties": {
+          "accountId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "title": "account_id",
+            "description": "Unset on ready and heartbeat, which apply to the whole connection."
+          },
+          "account": {
+            "title": "account",
+            "$ref": "#/components/schemas/hypernova.services.publicapi.v1.Account"
+          },
+          "balance": {
+            "title": "balance",
+            "description": "Replaces the account's last balance.",
+            "$ref": "#/components/schemas/hypernova.services.publicapi.v1.Balance"
+          },
+          "positions": {
+            "title": "positions",
+            "description": "Replaces the account's whole open-position list; never a delta.",
+            "$ref": "#/components/schemas/hypernova.services.publicapi.v1.PositionList"
+          },
+          "openOrders": {
+            "title": "open_orders",
+            "description": "Replaces this account's ListOpenOrders view, cap included, so an order absent from it is not proven closed.",
+            "$ref": "#/components/schemas/hypernova.services.publicapi.v1.ListOpenOrdersResponse"
+          },
+          "order": {
+            "title": "order",
+            "description": "Upsert by order_id; a terminal order never reopens, so a later OPEN is stale, and CANCELLED may arrive here with no reason or cancel time.\n Two OPEN updates for one order can arrive in either order, so when they conflict read ListOpenOrders before acting on either.\n If the capped list omits the order the conflict stays unresolved, so act on neither update.",
+            "$ref": "#/components/schemas/hypernova.services.publicapi.v1.Order"
+          },
+          "orderCancelled": {
+            "title": "order_cancelled",
+            "description": "Like a terminal status: the order leaves the open set and a later OPEN for it is stale.",
+            "$ref": "#/components/schemas/hypernova.services.publicapi.v1.OrderCancelled"
+          },
+          "trade": {
+            "title": "trade",
+            "description": "Insert once by trade_id; never apply it as a delta to positions or balance.\n The sampled positions and balance can lag a fill, so a position can still show its old size after the trade that closed it.",
+            "$ref": "#/components/schemas/hypernova.services.publicapi.v1.Trade"
+          },
+          "ready": {
+            "title": "ready",
+            "$ref": "#/components/schemas/hypernova.services.publicapi.v1.StreamReady"
+          },
+          "heartbeat": {
+            "title": "heartbeat",
+            "$ref": "#/components/schemas/hypernova.services.publicapi.v1.StreamHeartbeat"
+          }
+        },
+        "title": "AccountEvent",
+        "additionalProperties": true,
+        "description": "A live order or trade event can be missing or repeated, and kinds are unordered: a fill can arrive before its order update.\n ListOrderHistory resolves an order whose terminal update never came.\n A FILLED there can still turn REJECTED or CANCELLED while its fill is being booked, so confirm it against the order's trade.\n The next connect's replay recovers a missed fill only if its trade was recorded.\n An execution whose trade was never recorded is missing from ListTrades too: only positions and balance show it.\n\nAt most one of `account`, `balance`, `positions`, `openOrders`, `order`, `orderCancelled`, `trade`, `ready`, `heartbeat` may be set."
+      },
+      "hypernova.services.publicapi.v1.AccountState": {
+        "type": "string",
+        "title": "AccountState",
+        "enum": [
+          "ACCOUNT_STATE_UNSPECIFIED",
+          "ACCOUNT_STATE_ACTIVE",
+          "ACCOUNT_STATE_PASSED",
+          "ACCOUNT_STATE_FAILED",
+          "ACCOUNT_STATE_AWAITING_SIGNATURE",
+          "ACCOUNT_STATE_SUSPENDED",
+          "ACCOUNT_STATE_CLOSED",
+          "ACCOUNT_STATE_INITIALIZING"
+        ]
+      },
+      "hypernova.services.publicapi.v1.AccountType": {
+        "type": "string",
+        "title": "AccountType",
+        "enum": [
+          "ACCOUNT_TYPE_UNSPECIFIED",
+          "ACCOUNT_TYPE_EVALUATION",
+          "ACCOUNT_TYPE_FUNDED",
+          "ACCOUNT_TYPE_DEMO"
+        ]
+      },
+      "hypernova.services.publicapi.v1.AssetClass": {
+        "type": "string",
+        "title": "AssetClass",
+        "enum": [
+          "ASSET_CLASS_UNSPECIFIED",
+          "ASSET_CLASS_CRYPTO",
+          "ASSET_CLASS_TRADFI",
+          "ASSET_CLASS_ALL"
+        ]
+      },
+      "hypernova.services.publicapi.v1.Balance": {
+        "type": "object",
+        "properties": {
+          "equity": {
+            "type": "string",
+            "title": "equity"
+          },
+          "cashBalance": {
+            "type": "string",
+            "title": "cash_balance"
+          },
+          "availableBalance": {
+            "type": "string",
+            "title": "available_balance"
+          },
+          "unrealizedPnl": {
+            "type": "string",
+            "title": "unrealized_pnl"
+          },
+          "initialMargin": {
+            "type": "string",
+            "title": "initial_margin"
+          },
+          "maintenanceMargin": {
+            "type": "string",
+            "title": "maintenance_margin"
+          },
+          "reservedMargin": {
+            "type": "string",
+            "title": "reserved_margin"
+          },
+          "marginUtilization": {
+            "type": "string",
+            "title": "margin_utilization",
+            "description": "A ratio of equity, so 0.25 means a quarter of equity is committed."
+          },
+          "totalNotional": {
+            "type": "string",
+            "title": "total_notional"
+          },
+          "accountLeverage": {
+            "type": "string",
+            "title": "account_leverage",
+            "description": "Total notional over equity, as a multiple."
+          },
+          "updatedAt": {
+            "title": "updated_at",
+            "$ref": "#/components/schemas/google.protobuf.Timestamp"
+          }
+        },
+        "title": "Balance",
+        "additionalProperties": true
+      },
+      "hypernova.services.publicapi.v1.CancelAllOrdersRequest": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "title": "account_id"
+          },
+          "symbol": {
+            "type": "string",
+            "title": "symbol",
+            "description": "Empty means every symbol."
+          },
+          "side": {
+            "title": "side",
+            "description": "Unspecified means both sides.",
+            "$ref": "#/components/schemas/hypernova.services.publicapi.v1.OrderSide"
+          }
+        },
+        "title": "CancelAllOrdersRequest",
+        "additionalProperties": false,
+        "description": "The legs of a pair trade are left open; they are cancelled through their pair."
+      },
+      "hypernova.services.publicapi.v1.CancelAllOrdersResponse": {
+        "type": "object",
+        "properties": {
+          "cancelledOrderIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "title": "cancelled_order_ids"
+          }
+        },
+        "title": "CancelAllOrdersResponse",
+        "additionalProperties": true
+      },
+      "hypernova.services.publicapi.v1.CancelOrderRequest": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "title": "account_id"
+          },
+          "orderId": {
+            "type": "string",
+            "title": "order_id"
+          }
+        },
+        "title": "CancelOrderRequest",
+        "additionalProperties": false
+      },
+      "hypernova.services.publicapi.v1.CancelOrderResponse": {
+        "type": "object",
+        "title": "CancelOrderResponse",
+        "additionalProperties": true
+      },
+      "hypernova.services.publicapi.v1.CloseAllPositionsRequest": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "title": "account_id"
+          }
+        },
+        "title": "CloseAllPositionsRequest",
+        "additionalProperties": false,
+        "description": "Never slippage-capped: a flatten must not refuse."
+      },
+      "hypernova.services.publicapi.v1.CloseAllPositionsResponse": {
+        "type": "object",
+        "title": "CloseAllPositionsResponse",
+        "additionalProperties": true
+      },
+      "hypernova.services.publicapi.v1.ClosePositionRequest": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "title": "account_id"
+          },
+          "positionId": {
+            "type": "string",
+            "title": "position_id"
+          },
+          "maxSlippageBps": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "title": "max_slippage_bps",
+            "description": "How far the fill may move from the best bid or ask, in basis points; unset means uncapped."
+          },
+          "clientOrderId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "title": "client_order_id",
+            "description": "A UUID: it becomes the order_id, and a retry with it answers the first close rather than closing again."
+          }
+        },
+        "title": "ClosePositionRequest",
+        "additionalProperties": false,
+        "description": "A MARKET close of the position's live size, whatever it is when the close executes."
+      },
+      "hypernova.services.publicapi.v1.ClosePositionResponse": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "title": "order_id"
+          },
+          "status": {
+            "title": "status",
+            "$ref": "#/components/schemas/hypernova.services.publicapi.v1.OrderStatus"
+          },
+          "closedQuantity": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "title": "closed_quantity",
+            "description": "The size the close's booked fills closed; less than the position means the book could not take it all.\n Unset when nothing filled, and on a retry that lands while the first attempt's fill is still being booked."
+          }
+        },
+        "title": "ClosePositionResponse",
+        "additionalProperties": true
+      },
+      "hypernova.services.publicapi.v1.DrawdownProgress": {
+        "type": "object",
+        "properties": {
+          "currentAmount": {
+            "type": "string",
+            "title": "current_amount",
+            "description": "USD lost, clamped at zero."
+          },
+          "limitPct": {
+            "type": "string",
+            "title": "limit_pct",
+            "description": "The configured limit in percent: \"5\" means 5% of starting_balance for max_drawdown, of start_of_day_balance for daily_loss."
+          },
+          "progressPct": {
+            "type": "string",
+            "title": "progress_pct",
+            "description": "current_amount as a percent of the limit, uncapped: \"100\" means the limit is reached."
+          }
+        },
+        "title": "DrawdownProgress",
+        "additionalProperties": true
+      },
+      "hypernova.services.publicapi.v1.FundingPayment": {
+        "type": "object",
+        "properties": {
+          "paymentId": {
+            "type": "string",
+            "title": "payment_id"
+          },
+          "positionId": {
+            "type": "string",
+            "title": "position_id"
+          },
+          "symbol": {
+            "type": "string",
+            "title": "symbol"
+          },
+          "fundingTime": {
+            "title": "funding_time",
+            "$ref": "#/components/schemas/google.protobuf.Timestamp"
+          },
+          "fundingRate": {
+            "type": "string",
+            "title": "funding_rate"
+          },
+          "payment": {
+            "type": "string",
+            "title": "payment",
+            "description": "Positive received, negative paid."
+          },
+          "positionNotional": {
+            "type": "string",
+            "title": "position_notional",
+            "description": "The position's size at the oracle price when funding settled."
+          }
+        },
+        "title": "FundingPayment",
+        "additionalProperties": true
+      },
+      "hypernova.services.publicapi.v1.GetAccountSnapshotRequest": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "title": "account_id"
+          }
+        },
+        "title": "GetAccountSnapshotRequest",
+        "additionalProperties": false
+      },
+      "hypernova.services.publicapi.v1.GetAccountSnapshotResponse": {
+        "type": "object",
+        "properties": {
+          "balance": {
+            "title": "balance",
+            "description": "Unset when the account has no usable balance; never reported as zeros.",
+            "$ref": "#/components/schemas/hypernova.services.publicapi.v1.Balance"
+          },
+          "positions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/hypernova.services.publicapi.v1.Position"
+            },
+            "title": "positions",
+            "description": "Empty beside a balance means a flat account."
+          }
+        },
+        "title": "GetAccountSnapshotResponse",
+        "additionalProperties": true
+      },
+      "hypernova.services.publicapi.v1.GetOrderRequest": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "title": "account_id"
+          },
+          "orderId": {
+            "type": "string",
+            "title": "order_id",
+            "description": "The client_order_id an order was placed with is its order_id."
+          }
+        },
+        "title": "GetOrderRequest",
+        "additionalProperties": false
+      },
+      "hypernova.services.publicapi.v1.GetOrderResponse": {
+        "type": "object",
+        "properties": {
+          "order": {
+            "title": "order",
+            "$ref": "#/components/schemas/hypernova.services.publicapi.v1.Order"
+          }
+        },
+        "title": "GetOrderResponse",
+        "additionalProperties": true
+      },
+      "hypernova.services.publicapi.v1.ListAccountsRequest": {
+        "type": "object",
+        "title": "ListAccountsRequest",
+        "additionalProperties": false
+      },
+      "hypernova.services.publicapi.v1.ListAccountsResponse": {
+        "type": "object",
+        "properties": {
+          "accounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/hypernova.services.publicapi.v1.Account"
+            },
+            "title": "accounts",
+            "description": "Newest first."
+          }
+        },
+        "title": "ListAccountsResponse",
+        "additionalProperties": true
+      },
+      "hypernova.services.publicapi.v1.ListFundingPaymentsRequest": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "title": "account_id"
+          },
+          "symbol": {
+            "type": "string",
+            "title": "symbol",
+            "description": "Empty means every symbol."
+          },
+          "window": {
+            "title": "window",
+            "description": "Bounds apply to funding_time: from inclusive, to exclusive.",
+            "$ref": "#/components/schemas/hypernova.services.publicapi.v1.TimeRange"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "limit",
+            "format": "int32",
+            "description": "0 means the default page size; a request above the maximum is clamped to it."
+          },
+          "offset": {
+            "type": "integer",
+            "title": "offset",
+            "format": "int32",
+            "description": "A payment that lands between pages shifts every offset by one, which a cursor does not."
+          },
+          "cursor": {
+            "type": "string",
+            "title": "cursor",
+            "description": "The next_cursor of the page before; unset reads the first page. Refused beside a non-zero offset."
+          }
+        },
+        "title": "ListFundingPaymentsRequest",
+        "additionalProperties": false
+      },
+      "hypernova.services.publicapi.v1.ListFundingPaymentsResponse": {
+        "type": "object",
+        "properties": {
+          "payments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/hypernova.services.publicapi.v1.FundingPayment"
+            },
+            "title": "payments",
+            "description": "Newest first."
+          },
+          "hasMore": {
+            "type": "boolean",
+            "title": "has_more"
+          },
+          "nextCursor": {
+            "type": "string",
+            "title": "next_cursor",
+            "description": "Set when has_more is true."
+          }
+        },
+        "title": "ListFundingPaymentsResponse",
+        "additionalProperties": true
+      },
+      "hypernova.services.publicapi.v1.ListLeverageRequest": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "title": "account_id"
+          },
+          "symbol": {
+            "type": "string",
+            "title": "symbol",
+            "description": "Empty means every symbol."
+          }
+        },
+        "title": "ListLeverageRequest",
+        "additionalProperties": false
+      },
+      "hypernova.services.publicapi.v1.ListLeverageResponse": {
+        "type": "object",
+        "properties": {
+          "leverages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/hypernova.services.publicapi.v1.MarketLeverage"
+            },
+            "title": "leverages",
+            "description": "One per market, ordered by symbol."
+          },
+          "positionMode": {
+            "title": "position_mode",
+            "description": "Set in the app, never through this API, and only while the account has no open position.",
+            "$ref": "#/components/schemas/hypernova.services.publicapi.v1.PositionMode"
+          }
+        },
+        "title": "ListLeverageResponse",
+        "additionalProperties": true
+      },
+      "hypernova.services.publicapi.v1.ListMarketsRequest": {
+        "type": "object",
+        "title": "ListMarketsRequest",
+        "additionalProperties": false
+      },
+      "hypernova.services.publicapi.v1.ListMarketsResponse": {
+        "type": "object",
+        "properties": {
+          "markets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/hypernova.services.publicapi.v1.Market"
+            },
+            "title": "markets",
+            "description": "Ordered by symbol."
+          }
+        },
+        "title": "ListMarketsResponse",
+        "additionalProperties": true
+      },
+      "hypernova.services.publicapi.v1.ListOpenOrdersRequest": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "title": "account_id"
+          },
+          "symbol": {
+            "type": "string",
+            "title": "symbol",
+            "description": "Empty means every symbol."
+          }
+        },
+        "title": "ListOpenOrdersRequest",
+        "additionalProperties": false
+      },
+      "hypernova.services.publicapi.v1.ListOpenOrdersResponse": {
+        "type": "object",
+        "properties": {
+          "orders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/hypernova.services.publicapi.v1.Order"
+            },
+            "title": "orders"
+          }
+        },
+        "title": "ListOpenOrdersResponse",
+        "additionalProperties": true
+      },
+      "hypernova.services.publicapi.v1.ListOrderHistoryRequest": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "title": "account_id"
+          },
+          "symbol": {
+            "type": "string",
+            "title": "symbol",
+            "description": "Empty means every symbol."
+          },
+          "window": {
+            "title": "window",
+            "description": "Bounds apply to created_at: from inclusive, to exclusive.",
+            "$ref": "#/components/schemas/hypernova.services.publicapi.v1.TimeRange"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "limit",
+            "format": "int32",
+            "description": "0 means the default page size; a request above the maximum is clamped to it."
+          },
+          "offset": {
+            "type": "integer",
+            "title": "offset",
+            "format": "int32",
+            "description": "An order that finishes while paging shifts every later offset by one, which a cursor does not."
+          },
+          "status": {
+            "title": "status",
+            "description": "Unspecified means every finished status. OPEN is refused: ListOpenOrders has those.",
+            "$ref": "#/components/schemas/hypernova.services.publicapi.v1.OrderStatus"
+          },
+          "cursor": {
+            "type": "string",
+            "title": "cursor",
+            "description": "The next_cursor of the page before; unset reads the first page. Refused beside a non-zero offset."
+          }
+        },
+        "title": "ListOrderHistoryRequest",
+        "additionalProperties": false
+      },
+      "hypernova.services.publicapi.v1.ListOrderHistoryResponse": {
+        "type": "object",
+        "properties": {
+          "orders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/hypernova.services.publicapi.v1.Order"
+            },
+            "title": "orders",
+            "description": "Newest first."
+          },
+          "hasMore": {
+            "type": "boolean",
+            "title": "has_more"
+          },
+          "nextCursor": {
+            "type": "string",
+            "title": "next_cursor",
+            "description": "Set when has_more is true."
+          }
+        },
+        "title": "ListOrderHistoryResponse",
+        "additionalProperties": true
+      },
+      "hypernova.services.publicapi.v1.ListTradesRequest": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "title": "account_id"
+          },
+          "symbol": {
+            "type": "string",
+            "title": "symbol",
+            "description": "Empty means every symbol."
+          },
+          "window": {
+            "title": "window",
+            "description": "Bounds apply to executed_at: from inclusive, to exclusive.",
+            "$ref": "#/components/schemas/hypernova.services.publicapi.v1.TimeRange"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "limit",
+            "format": "int32",
+            "description": "0 means the default page size; a request above the maximum is clamped to it."
+          },
+          "offset": {
+            "type": "integer",
+            "title": "offset",
+            "format": "int32",
+            "description": "A fill that lands between pages shifts every offset by one, which a cursor does not."
+          },
+          "cursor": {
+            "type": "string",
+            "title": "cursor",
+            "description": "The next_cursor of the page before; unset reads the first page. Refused beside a non-zero offset."
+          }
+        },
+        "title": "ListTradesRequest",
+        "additionalProperties": false
+      },
+      "hypernova.services.publicapi.v1.ListTradesResponse": {
+        "type": "object",
+        "properties": {
+          "trades": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/hypernova.services.publicapi.v1.Trade"
+            },
+            "title": "trades",
+            "description": "Newest first."
+          },
+          "hasMore": {
+            "type": "boolean",
+            "title": "has_more"
+          },
+          "nextCursor": {
+            "type": "string",
+            "title": "next_cursor",
+            "description": "Set when has_more is true."
+          }
+        },
+        "title": "ListTradesResponse",
+        "additionalProperties": true
+      },
+      "hypernova.services.publicapi.v1.Market": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "title": "symbol"
+          },
+          "displayName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "title": "display_name",
+            "description": "Set on some markets, e.g. \"USD/JPY\"."
+          },
+          "assetClass": {
+            "title": "asset_class",
+            "description": "An account trades the markets of its own asset class, or every market under ASSET_CLASS_ALL.",
+            "$ref": "#/components/schemas/hypernova.services.publicapi.v1.AssetClass"
+          },
+          "tickSize": {
+            "type": "string",
+            "title": "tick_size",
+            "description": "Every price, trigger, take-profit and stop-loss must be a multiple of it."
+          },
+          "lotSize": {
+            "type": "string",
+            "title": "lot_size",
+            "description": "Every quantity must be a multiple of it and at least it."
+          },
+          "maxLeverage": {
+            "type": "integer",
+            "title": "max_leverage",
+            "format": "int32"
+          },
+          "maxPositionSize": {
+            "type": "string",
+            "title": "max_position_size",
+            "description": "USD."
+          },
+          "makerFeeRate": {
+            "type": "string",
+            "title": "maker_fee_rate",
+            "description": "Per side, as a fraction, before any fee discount on the account: \"0.00045\" is 0.045%."
+          },
+          "takerFeeRate": {
+            "type": "string",
+            "title": "taker_fee_rate"
+          },
+          "hyperliquidCoin": {
+            "type": "string",
+            "title": "hyperliquid_coin",
+            "description": "The market's name in Hyperliquid's \"coin\" field, e.g. \"xyz:SKHX\"; our marks and order books are that coin's."
+          },
+          "outOfHoursMaxPositionSize": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "title": "out_of_hours_max_position_size",
+            "description": "USD.\n The position cap configured for the market while out_of_hours is true; unset on a market that is never out of hours."
+          },
+          "outOfHours": {
+            "type": "boolean",
+            "title": "out_of_hours",
+            "description": "True while the market's reference exchange is closed for a weekend or a full-day holiday, as of the call.\n Always false on a market that is never out of hours, even while its reference exchange is closed."
+          },
+          "outOfHoursChangesAt": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/google.protobuf.Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "out_of_hours_changes_at",
+            "description": "When out_of_hours next flips; unset on a market that is never out of hours."
+          }
+        },
+        "title": "Market",
+        "additionalProperties": true
+      },
+      "hypernova.services.publicapi.v1.MarketLeverage": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "title": "symbol"
+          },
+          "leverage": {
+            "type": "string",
+            "title": "leverage",
+            "description": "What margin is computed at: the value SetLeverage set, capped at the market's max_leverage, or max_leverage when never set."
+          }
+        },
+        "title": "MarketLeverage",
+        "additionalProperties": true
+      },
+      "hypernova.services.publicapi.v1.ModifyOrderRequest": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "title": "account_id"
+          },
+          "orderId": {
+            "type": "string",
+            "title": "order_id",
+            "description": "The open order to change."
+          },
+          "clientOrderId": {
+            "type": "string",
+            "title": "client_order_id",
+            "description": "A UUID minted per modify, different from order_id: it becomes the new order's order_id, and a retry with it answers that order."
+          },
+          "price": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "title": "price",
+            "description": "At least one of the three below; one left unset keeps the order's value."
+          },
+          "quantity": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "title": "quantity",
+            "description": "Setting it on a whole-position exit turns it into an exit of that size."
+          },
+          "triggerPrice": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "title": "trigger_price"
+          }
+        },
+        "title": "ModifyOrderRequest",
+        "additionalProperties": false,
+        "description": "Replaces one open order with a new order that carries the change; the original is cancelled."
+      },
+      "hypernova.services.publicapi.v1.ModifyOrderResponse": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "title": "order_id",
+            "description": "The new order's id, equal to the request's client_order_id."
+          },
+          "cancelledOrderId": {
+            "type": "string",
+            "title": "cancelled_order_id"
+          },
+          "status": {
+            "title": "status",
+            "description": "The new order's status: on a retry, its status now.",
+            "$ref": "#/components/schemas/hypernova.services.publicapi.v1.OrderStatus"
+          },
+          "acceptedQuantity": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "title": "accepted_quantity",
+            "description": "Set only when less was placed than asked for: a reduce-only order trimmed to the position, or a fill cut to book depth."
+          }
+        },
+        "title": "ModifyOrderResponse",
+        "additionalProperties": true
+      },
+      "hypernova.services.publicapi.v1.Order": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "title": "order_id"
+          },
+          "symbol": {
+            "type": "string",
+            "title": "symbol"
+          },
+          "type": {
+            "title": "type",
+            "$ref": "#/components/schemas/hypernova.services.publicapi.v1.OrderType"
+          },
+          "side": {
+            "title": "side",
+            "$ref": "#/components/schemas/hypernova.services.publicapi.v1.OrderSide"
+          },
+          "quantity": {
+            "type": "string",
+            "title": "quantity"
+          },
+          "filledQuantity": {
+            "type": "string",
+            "title": "filled_quantity",
+            "description": "How much of the quantity has filled so far."
+          },
+          "price": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "title": "price"
+          },
+          "triggerPrice": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "title": "trigger_price"
+          },
+          "reduceOnly": {
+            "type": "boolean",
+            "title": "reduce_only"
+          },
+          "postOnly": {
+            "type": "boolean",
+            "title": "post_only"
+          },
+          "closePosition": {
+            "type": "boolean",
+            "title": "close_position",
+            "description": "The quantity is a placeholder; the live position size is closed when the order fills."
+          },
+          "takeProfitPrice": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "title": "take_profit_price"
+          },
+          "stopLossPrice": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "title": "stop_loss_price"
+          },
+          "positionId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "title": "position_id"
+          },
+          "createdAt": {
+            "title": "created_at",
+            "$ref": "#/components/schemas/google.protobuf.Timestamp"
+          },
+          "chasePriceLimit": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "title": "chase_price_limit",
+            "description": "Set on a chase LIMIT: the BUY ceiling or SELL floor the server moves its price toward."
+          },
+          "status": {
+            "title": "status",
+            "$ref": "#/components/schemas/hypernova.services.publicapi.v1.OrderStatus"
+          },
+          "averageFillPrice": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "title": "average_fill_price",
+            "description": "Set once the order has filled."
+          },
+          "filledAt": {
+            "title": "filled_at",
+            "description": "Set once the order has filled.",
+            "$ref": "#/components/schemas/google.protobuf.Timestamp"
+          },
+          "rejectionReason": {
+            "title": "rejection_reason",
+            "description": "Set on a REJECTED order that recorded a reason.",
+            "$ref": "#/components/schemas/hypernova.services.publicapi.v1.OrderRejectionReason"
+          },
+          "cancelledAt": {
+            "title": "cancelled_at",
+            "description": "Set on a CANCELLED order whose cancel recorded its time; an order cancelled before the server recorded it has none.",
+            "$ref": "#/components/schemas/google.protobuf.Timestamp"
+          },
+          "cancelReason": {
+            "title": "cancel_reason",
+            "description": "Set on a CANCELLED order whose cancel recorded a reason.",
+            "$ref": "#/components/schemas/hypernova.services.publicapi.v1.OrderCancelReason"
+          }
+        },
+        "title": "Order",
+        "additionalProperties": true
+      },
+      "hypernova.services.publicapi.v1.OrderCancelReason": {
+        "type": "string",
+        "title": "OrderCancelReason",
+        "enum": [
+          "ORDER_CANCEL_REASON_UNSPECIFIED",
+          "ORDER_CANCEL_REASON_USER",
+          "ORDER_CANCEL_REASON_LADDER_RECONCILE",
+          "ORDER_CANCEL_REASON_POSITION_CLOSED",
+          "ORDER_CANCEL_REASON_FORCE_CLOSE",
+          "ORDER_CANCEL_REASON_SYMBOL_DELISTED",
+          "ORDER_CANCEL_REASON_FILL_REFUSED"
+        ]
+      },
+      "hypernova.services.publicapi.v1.OrderCancelled": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "title": "order_id"
+          },
+          "reason": {
+            "title": "reason",
+            "$ref": "#/components/schemas/hypernova.services.publicapi.v1.OrderCancelReason"
+          }
+        },
+        "title": "OrderCancelled",
+        "additionalProperties": true
+      },
+      "hypernova.services.publicapi.v1.OrderRejectionReason": {
+        "type": "string",
+        "title": "OrderRejectionReason",
+        "enum": [
+          "ORDER_REJECTION_REASON_UNSPECIFIED",
+          "ORDER_REJECTION_REASON_INSUFFICIENT_MARGIN",
+          "ORDER_REJECTION_REASON_MAX_POSITION_SIZE_EXCEEDED",
+          "ORDER_REJECTION_REASON_MARK_PRICE_UNAVAILABLE",
+          "ORDER_REJECTION_REASON_INVALID_SYMBOL",
+          "ORDER_REJECTION_REASON_SYMBOL_DELISTED",
+          "ORDER_REJECTION_REASON_OTHER",
+          "ORDER_REJECTION_REASON_OWN_ACCOUNT_OPPOSITE_POSITION"
+        ]
+      },
+      "hypernova.services.publicapi.v1.OrderSide": {
+        "type": "string",
+        "title": "OrderSide",
+        "enum": [
+          "ORDER_SIDE_UNSPECIFIED",
+          "ORDER_SIDE_BUY",
+          "ORDER_SIDE_SELL"
+        ]
+      },
+      "hypernova.services.publicapi.v1.OrderStatus": {
+        "type": "string",
+        "title": "OrderStatus",
+        "enum": [
+          "ORDER_STATUS_UNSPECIFIED",
+          "ORDER_STATUS_OPEN",
+          "ORDER_STATUS_FILLED",
+          "ORDER_STATUS_CANCELLED",
+          "ORDER_STATUS_REJECTED"
+        ]
+      },
+      "hypernova.services.publicapi.v1.OrderType": {
+        "type": "string",
+        "title": "OrderType",
+        "enum": [
+          "ORDER_TYPE_UNSPECIFIED",
+          "ORDER_TYPE_MARKET",
+          "ORDER_TYPE_LIMIT",
+          "ORDER_TYPE_STOP_MARKET",
+          "ORDER_TYPE_TAKE_PROFIT",
+          "ORDER_TYPE_STOP_LOSS"
+        ]
+      },
+      "hypernova.services.publicapi.v1.PlaceOrderRequest": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "title": "account_id"
+          },
+          "clientOrderId": {
+            "type": "string",
+            "title": "client_order_id",
+            "description": "A UUID minted per order: it becomes the order_id, and a retry with it returns the first order rather than placing another."
+          },
+          "symbol": {
+            "type": "string",
+            "title": "symbol"
+          },
+          "type": {
+            "title": "type",
+            "$ref": "#/components/schemas/hypernova.services.publicapi.v1.OrderType"
+          },
+          "side": {
+            "title": "side",
+            "$ref": "#/components/schemas/hypernova.services.publicapi.v1.OrderSide"
+          },
+          "quantity": {
+            "type": "string",
+            "title": "quantity"
+          },
+          "price": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "title": "price",
+            "description": "Required for LIMIT."
+          },
+          "triggerPrice": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "title": "trigger_price",
+            "description": "Required for STOP_MARKET, TAKE_PROFIT and STOP_LOSS."
+          },
+          "reduceOnly": {
+            "type": "boolean",
+            "title": "reduce_only"
+          },
+          "positionId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "title": "position_id",
+            "description": "Required for TAKE_PROFIT, STOP_LOSS and when reduce_only is set."
+          },
+          "takeProfitPrice": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "title": "take_profit_price",
+            "description": "Attached to a MARKET or LIMIT order that opens a position."
+          },
+          "stopLossPrice": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "title": "stop_loss_price"
+          },
+          "maxSlippageBps": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "title": "max_slippage_bps",
+            "description": "MARKET only: how far the fill may move from the best bid or ask, in basis points; unset means uncapped."
+          },
+          "postOnly": {
+            "type": "boolean",
+            "title": "post_only",
+            "description": "LIMIT only: a price that would cross the book on arrival is refused instead of filling as taker."
+          }
+        },
+        "title": "PlaceOrderRequest",
+        "additionalProperties": false,
+        "description": "MARKET, LIMIT, STOP_MARKET, or a TAKE_PROFIT or STOP_LOSS on a position; a close is a reduce_only MARKET for the position's size."
+      },
+      "hypernova.services.publicapi.v1.PlaceOrderResponse": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "title": "order_id"
+          },
+          "status": {
+            "title": "status",
+            "$ref": "#/components/schemas/hypernova.services.publicapi.v1.OrderStatus"
+          },
+          "acceptedQuantity": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "title": "accepted_quantity",
+            "description": "Set only when less was placed than requested: a reduce-only order trimmed to the position, or a fill cut to book depth."
+          },
+          "positionId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "title": "position_id",
+            "description": "The four below are set once the order has filled: in this call for a MARKET or crossing LIMIT, or on a retry.\n A resting order carries none; a retry lacks them until the fill's trades are recorded.\n The position the order filled against; after a flip, the new position it opened."
+          },
+          "averageFillPrice": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "title": "average_fill_price",
+            "description": "The size-weighted average of the prices the order's fills were booked at."
+          },
+          "filledQuantity": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "title": "filled_quantity",
+            "description": "What has filled so far, which is less than the quantity when book liquidity sized the fill down."
+          },
+          "fee": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "title": "fee",
+            "description": "Total across the order's fills."
+          }
+        },
+        "title": "PlaceOrderResponse",
+        "additionalProperties": true
+      },
+      "hypernova.services.publicapi.v1.Position": {
+        "type": "object",
+        "properties": {
+          "positionId": {
+            "type": "string",
+            "title": "position_id"
+          },
+          "symbol": {
+            "type": "string",
+            "title": "symbol"
+          },
+          "side": {
+            "title": "side",
+            "$ref": "#/components/schemas/hypernova.services.publicapi.v1.PositionSide"
+          },
+          "size": {
+            "type": "string",
+            "title": "size",
+            "description": "Always positive; side carries the direction."
+          },
+          "entryPrice": {
+            "type": "string",
+            "title": "entry_price"
+          },
+          "markPrice": {
+            "type": "string",
+            "title": "mark_price"
+          },
+          "notional": {
+            "type": "string",
+            "title": "notional"
+          },
+          "unrealizedPnl": {
+            "type": "string",
+            "title": "unrealized_pnl"
+          },
+          "realizedPnl": {
+            "type": "string",
+            "title": "realized_pnl"
+          },
+          "leverage": {
+            "type": "string",
+            "title": "leverage"
+          },
+          "initialMargin": {
+            "type": "string",
+            "title": "initial_margin"
+          },
+          "maintenanceMargin": {
+            "type": "string",
+            "title": "maintenance_margin"
+          },
+          "cumulativeFees": {
+            "type": "string",
+            "title": "cumulative_fees"
+          },
+          "cumulativeFunding": {
+            "type": "string",
+            "title": "cumulative_funding",
+            "description": "Positive is funding received, negative is funding paid."
+          },
+          "createdAt": {
+            "title": "created_at",
+            "$ref": "#/components/schemas/google.protobuf.Timestamp"
+          },
+          "updatedAt": {
+            "title": "updated_at",
+            "$ref": "#/components/schemas/google.protobuf.Timestamp"
+          }
+        },
+        "title": "Position",
+        "additionalProperties": true,
+        "description": "The legs of a pair are reported as independent positions."
+      },
+      "hypernova.services.publicapi.v1.PositionList": {
+        "type": "object",
+        "properties": {
+          "positions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/hypernova.services.publicapi.v1.Position"
+            },
+            "title": "positions"
+          }
+        },
+        "title": "PositionList",
+        "additionalProperties": true
+      },
+      "hypernova.services.publicapi.v1.PositionMode": {
+        "type": "string",
+        "title": "PositionMode",
+        "enum": [
+          "POSITION_MODE_UNSPECIFIED",
+          "POSITION_MODE_ONE_WAY",
+          "POSITION_MODE_HEDGE"
+        ]
+      },
+      "hypernova.services.publicapi.v1.PositionSide": {
+        "type": "string",
+        "title": "PositionSide",
+        "enum": [
+          "POSITION_SIDE_UNSPECIFIED",
+          "POSITION_SIDE_LONG",
+          "POSITION_SIDE_SHORT"
+        ]
+      },
+      "hypernova.services.publicapi.v1.ProfitTargetProgress": {
+        "type": "object",
+        "properties": {
+          "currentAmount": {
+            "type": "string",
+            "title": "current_amount",
+            "description": "USD of equity above starting_balance, clamped at zero."
+          },
+          "targetAmount": {
+            "type": "string",
+            "title": "target_amount",
+            "description": "USD of profit the target requires."
+          },
+          "progressPct": {
+            "type": "string",
+            "title": "progress_pct",
+            "description": "current_amount as a percent of target_amount, uncapped: \"100\" means the target is reached."
+          }
+        },
+        "title": "ProfitTargetProgress",
+        "additionalProperties": true
+      },
+      "hypernova.services.publicapi.v1.RiskLevel": {
+        "type": "string",
+        "title": "RiskLevel",
+        "enum": [
+          "RISK_LEVEL_UNSPECIFIED",
+          "RISK_LEVEL_LOW",
+          "RISK_LEVEL_MEDIUM",
+          "RISK_LEVEL_HIGH",
+          "RISK_LEVEL_TIGHT"
+        ]
+      },
+      "hypernova.services.publicapi.v1.SetLeverageRequest": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "title": "account_id"
+          },
+          "symbol": {
+            "type": "string",
+            "title": "symbol"
+          },
+          "leverage": {
+            "type": "string",
+            "title": "leverage"
+          }
+        },
+        "title": "SetLeverageRequest",
+        "additionalProperties": false
+      },
+      "hypernova.services.publicapi.v1.SetLeverageResponse": {
+        "type": "object",
+        "title": "SetLeverageResponse",
+        "additionalProperties": true
+      },
+      "hypernova.services.publicapi.v1.StreamAccountEventsRequest": {
+        "type": "object",
+        "properties": {
+          "resumeToken": {
+            "type": "string",
+            "title": "resume_token",
+            "description": "Opaque: the token last saved from ready; empty on a first connect."
+          }
+        },
+        "title": "StreamAccountEventsRequest",
+        "additionalProperties": false
+      },
+      "hypernova.services.publicapi.v1.StreamHeartbeat": {
+        "type": "object",
+        "title": "StreamHeartbeat",
+        "additionalProperties": true
+      },
+      "hypernova.services.publicapi.v1.StreamReady": {
+        "type": "object",
+        "properties": {
+          "resumeToken": {
+            "type": "string",
+            "title": "resume_token",
+            "description": "Save it only after that commit, and when trades_complete is false only after the ListTrades backfill is committed too.\n The next replay starts from the saved token, so a token saved early hides the fills still missing behind it."
+          },
+          "tradesComplete": {
+            "type": "boolean",
+            "title": "trades_complete",
+            "description": "True when fill replay reached the end of its history window before ready. False on a first connect.\n A fill can be missed if it becomes visible after replay passes its place in the window.\n When false, page ListTrades per account from the last window fully reconciled, overlapping it, and deduplicate by trade_id."
+          }
+        },
+        "title": "StreamReady",
+        "additionalProperties": true,
+        "description": "Everything before it on the connection is one snapshot: stage it and commit it here."
+      },
+      "hypernova.services.publicapi.v1.TimeRange": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "title": "from",
+            "$ref": "#/components/schemas/google.protobuf.Timestamp"
+          },
+          "to": {
+            "title": "to",
+            "$ref": "#/components/schemas/google.protobuf.Timestamp"
+          }
+        },
+        "title": "TimeRange",
+        "additionalProperties": false,
+        "description": "Either bound may be unset."
+      },
+      "hypernova.services.publicapi.v1.Trade": {
+        "type": "object",
+        "properties": {
+          "tradeId": {
+            "type": "string",
+            "title": "trade_id"
+          },
+          "orderId": {
+            "type": "string",
+            "title": "order_id"
+          },
+          "symbol": {
+            "type": "string",
+            "title": "symbol"
+          },
+          "side": {
+            "title": "side",
+            "$ref": "#/components/schemas/hypernova.services.publicapi.v1.OrderSide"
+          },
+          "direction": {
+            "title": "direction",
+            "$ref": "#/components/schemas/hypernova.services.publicapi.v1.TradeDirection"
+          },
+          "quantity": {
+            "type": "string",
+            "title": "quantity"
+          },
+          "price": {
+            "type": "string",
+            "title": "price"
+          },
+          "fee": {
+            "type": "string",
+            "title": "fee",
+            "description": "Positive is a fee charged."
+          },
+          "realizedPnl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "title": "realized_pnl",
+            "description": "Set only on fills that reduce or close a position."
+          },
+          "allocatedFunding": {
+            "type": "string",
+            "title": "allocated_funding",
+            "description": "Funding attributed at close, positive received; \"0\" on opening fills."
+          },
+          "executedAt": {
+            "title": "executed_at",
+            "$ref": "#/components/schemas/google.protobuf.Timestamp"
+          },
+          "positionId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "title": "position_id",
+            "description": "Absent only on fills recorded before trades carried their position."
+          },
+          "liquidity": {
+            "title": "liquidity",
+            "description": "Unspecified on a fill recorded before trades carried it, and on the settlement of a delisted market, which charges no fee.",
+            "$ref": "#/components/schemas/hypernova.services.publicapi.v1.TradeLiquidity"
+          }
+        },
+        "title": "Trade",
+        "additionalProperties": true
+      },
+      "hypernova.services.publicapi.v1.TradeDirection": {
+        "type": "string",
+        "title": "TradeDirection",
+        "enum": [
+          "TRADE_DIRECTION_UNSPECIFIED",
+          "TRADE_DIRECTION_OPEN_LONG",
+          "TRADE_DIRECTION_OPEN_SHORT",
+          "TRADE_DIRECTION_CLOSE_LONG",
+          "TRADE_DIRECTION_CLOSE_SHORT"
+        ]
+      },
+      "hypernova.services.publicapi.v1.TradeLiquidity": {
+        "type": "string",
+        "title": "TradeLiquidity",
+        "enum": [
+          "TRADE_LIQUIDITY_UNSPECIFIED",
+          "TRADE_LIQUIDITY_MAKER",
+          "TRADE_LIQUIDITY_TAKER"
+        ],
+        "description": "The schedule rate that priced a fill's fee: MAKER for a LIMIT that rested first, TAKER for a fill on arrival or on a trigger."
+      }
+    }
+  },
+  "security": [
+    {
+      "apiKey": []
+    }
+  ],
+  "paths": {
+    "/api/v1/CancelAllOrders": {
+      "post": {
+        "tags": [
+          "PublicApiService"
+        ],
+        "summary": "CancelAllOrders",
+        "operationId": "CancelAllOrders",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/hypernova.services.publicapi.v1.CancelAllOrdersRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            },
+            "headers": {
+              "X-Hn-Error-Kind": {
+                "$ref": "#/components/headers/ErrorKind"
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/hypernova.services.publicapi.v1.CancelAllOrdersResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/CancelOrder": {
+      "post": {
+        "tags": [
+          "PublicApiService"
+        ],
+        "summary": "CancelOrder",
+        "operationId": "CancelOrder",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/hypernova.services.publicapi.v1.CancelOrderRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            },
+            "headers": {
+              "X-Hn-Error-Kind": {
+                "$ref": "#/components/headers/ErrorKind"
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/hypernova.services.publicapi.v1.CancelOrderResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/CloseAllPositions": {
+      "post": {
+        "tags": [
+          "PublicApiService"
+        ],
+        "summary": "CloseAllPositions",
+        "operationId": "CloseAllPositions",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/hypernova.services.publicapi.v1.CloseAllPositionsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            },
+            "headers": {
+              "X-Hn-Error-Kind": {
+                "$ref": "#/components/headers/ErrorKind"
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/hypernova.services.publicapi.v1.CloseAllPositionsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ClosePosition": {
+      "post": {
+        "tags": [
+          "PublicApiService"
+        ],
+        "summary": "ClosePosition",
+        "operationId": "ClosePosition",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/hypernova.services.publicapi.v1.ClosePositionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            },
+            "headers": {
+              "X-Hn-Error-Kind": {
+                "$ref": "#/components/headers/ErrorKind"
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/hypernova.services.publicapi.v1.ClosePositionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/GetAccountSnapshot": {
+      "post": {
+        "tags": [
+          "PublicApiService"
+        ],
+        "summary": "GetAccountSnapshot",
+        "operationId": "GetAccountSnapshot",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/hypernova.services.publicapi.v1.GetAccountSnapshotRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            },
+            "headers": {
+              "X-Hn-Error-Kind": {
+                "$ref": "#/components/headers/ErrorKind"
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/hypernova.services.publicapi.v1.GetAccountSnapshotResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/GetOrder": {
+      "post": {
+        "tags": [
+          "PublicApiService"
+        ],
+        "summary": "GetOrder",
+        "operationId": "GetOrder",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/hypernova.services.publicapi.v1.GetOrderRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            },
+            "headers": {
+              "X-Hn-Error-Kind": {
+                "$ref": "#/components/headers/ErrorKind"
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/hypernova.services.publicapi.v1.GetOrderResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ListAccounts": {
+      "post": {
+        "tags": [
+          "PublicApiService"
+        ],
+        "summary": "ListAccounts",
+        "operationId": "ListAccounts",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/hypernova.services.publicapi.v1.ListAccountsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            },
+            "headers": {
+              "X-Hn-Error-Kind": {
+                "$ref": "#/components/headers/ErrorKind"
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/hypernova.services.publicapi.v1.ListAccountsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ListFundingPayments": {
+      "post": {
+        "tags": [
+          "PublicApiService"
+        ],
+        "summary": "ListFundingPayments",
+        "operationId": "ListFundingPayments",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/hypernova.services.publicapi.v1.ListFundingPaymentsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            },
+            "headers": {
+              "X-Hn-Error-Kind": {
+                "$ref": "#/components/headers/ErrorKind"
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/hypernova.services.publicapi.v1.ListFundingPaymentsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ListLeverage": {
+      "post": {
+        "tags": [
+          "PublicApiService"
+        ],
+        "summary": "ListLeverage",
+        "operationId": "ListLeverage",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/hypernova.services.publicapi.v1.ListLeverageRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            },
+            "headers": {
+              "X-Hn-Error-Kind": {
+                "$ref": "#/components/headers/ErrorKind"
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/hypernova.services.publicapi.v1.ListLeverageResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ListMarkets": {
+      "post": {
+        "tags": [
+          "PublicApiService"
+        ],
+        "summary": "ListMarkets",
+        "operationId": "ListMarkets",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/hypernova.services.publicapi.v1.ListMarketsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            },
+            "headers": {
+              "X-Hn-Error-Kind": {
+                "$ref": "#/components/headers/ErrorKind"
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/hypernova.services.publicapi.v1.ListMarketsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ListOpenOrders": {
+      "post": {
+        "tags": [
+          "PublicApiService"
+        ],
+        "summary": "ListOpenOrders",
+        "operationId": "ListOpenOrders",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/hypernova.services.publicapi.v1.ListOpenOrdersRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            },
+            "headers": {
+              "X-Hn-Error-Kind": {
+                "$ref": "#/components/headers/ErrorKind"
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/hypernova.services.publicapi.v1.ListOpenOrdersResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ListOrderHistory": {
+      "post": {
+        "tags": [
+          "PublicApiService"
+        ],
+        "summary": "ListOrderHistory",
+        "operationId": "ListOrderHistory",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/hypernova.services.publicapi.v1.ListOrderHistoryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            },
+            "headers": {
+              "X-Hn-Error-Kind": {
+                "$ref": "#/components/headers/ErrorKind"
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/hypernova.services.publicapi.v1.ListOrderHistoryResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ListTrades": {
+      "post": {
+        "tags": [
+          "PublicApiService"
+        ],
+        "summary": "ListTrades",
+        "operationId": "ListTrades",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/hypernova.services.publicapi.v1.ListTradesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            },
+            "headers": {
+              "X-Hn-Error-Kind": {
+                "$ref": "#/components/headers/ErrorKind"
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/hypernova.services.publicapi.v1.ListTradesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ModifyOrder": {
+      "post": {
+        "tags": [
+          "PublicApiService"
+        ],
+        "summary": "ModifyOrder",
+        "operationId": "ModifyOrder",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/hypernova.services.publicapi.v1.ModifyOrderRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            },
+            "headers": {
+              "X-Hn-Error-Kind": {
+                "$ref": "#/components/headers/ErrorKind"
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/hypernova.services.publicapi.v1.ModifyOrderResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/PlaceOrder": {
+      "post": {
+        "tags": [
+          "PublicApiService"
+        ],
+        "summary": "PlaceOrder",
+        "operationId": "PlaceOrder",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/hypernova.services.publicapi.v1.PlaceOrderRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            },
+            "headers": {
+              "X-Hn-Error-Kind": {
+                "$ref": "#/components/headers/ErrorKind"
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/hypernova.services.publicapi.v1.PlaceOrderResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/SetLeverage": {
+      "post": {
+        "tags": [
+          "PublicApiService"
+        ],
+        "summary": "SetLeverage",
+        "operationId": "SetLeverage",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/hypernova.services.publicapi.v1.SetLeverageRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/connect.error"
+                }
+              }
+            },
+            "headers": {
+              "X-Hn-Error-Kind": {
+                "$ref": "#/components/headers/ErrorKind"
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/hypernova.services.publicapi.v1.SetLeverageResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "PublicApiService"
+    }
+  ]
+}

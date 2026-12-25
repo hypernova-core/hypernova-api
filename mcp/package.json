@@ -1,0 +1,23 @@
+{
+  "name": "hypernova-api-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "A local MCP server for the Hypernova Public API",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.4.0",
+    "hypernova-api": "file:../node",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.4.0"
+  }
+}

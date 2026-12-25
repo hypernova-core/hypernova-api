@@ -1,0 +1,98 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# The suites run against local fakes, so this workflow needs no secret and must never be given one.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: Python 3.15
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          # The floor in python/pyproject.toml and the README.
+          python-version: '3.15'
+      - name: Test
+        working-directory: python
+        run: python -m unittest -v
+      - name: Install the package and import it
+        # Run from outside the checkout and import the names the README documents, so a missing export fails here.
+        run: |
+          python -m pip install ./python
+          cd "$RUNNER_TEMP"
+          python -c "import hypernova_api; from hypernova_api import AccountStreamReader, ApiError, Client, call; print(hypernova_api.__file__)"
+
+  node:
+    name: Node.js 24
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          # The floor in node/package.json and the README.
+          node-version: '24'
+      - name: Test
+        working-directory: node
+        run: node --test
+      - name: Pack the package, install the tarball and import it
+        # Run from outside the checkout and import the names the README documents, so a missing export fails here.
+        run: |
+          mkdir "$RUNNER_TEMP/consumer"
+          cd "$RUNNER_TEMP/consumer"
+          echo '{"private": true}' > package.json
+          npm pack "$GITHUB_WORKSPACE/node"
+          npm install --no-audit --no-fund ./hypernova-api-*.tgz
+          node --input-type=module -e "import { AccountStreamReader, ApiError, Client, call } from 'hypernova-api'; console.log(typeof AccountStreamReader, typeof ApiError, typeof Client, typeof call)"
+
+  mcp:
+    name: MCP server
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          # The floor in mcp/package.json and its README.
+          node-version: '24'
+      - name: Install
+        working-directory: mcp
+        run: npm ci --no-audit --no-fund
+      - name: Test
+        working-directory: mcp
+        run: node --test
+
+  # One stable name for branch protection to require, whatever jobs run above.
+  ci:
+    name: CI
+    if: always()
+    needs: [python, node, mcp]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Every job passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "results: $RESULTS"
+          for result in $RESULTS; do
+            [ "$result" = "success" ] || exit 1
+          done

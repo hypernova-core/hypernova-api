@@ -1,0 +1,35 @@
+name: Feature request
+description: Suggest something the packages or the MCP server should do
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the suggestion. This is for the packages in this repository; to ask for a change to the API itself, use the Hypernova Discord.
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      multiple: true
+      options:
+        - Python
+        - Node.js
+        - MCP server
+        - An example script
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you want to do?
+      description: What you're trying to do, and why the packages don't let you do it today.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Describe the solution you'd like
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Describe alternatives you've considered

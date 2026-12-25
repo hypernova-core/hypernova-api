@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hypernova-api"
+version = "0.1.0"
+description = "Client for the Hypernova Public API"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.15"
+dependencies = []
+
+[project.urls]
+Documentation = "https://hypernova.xyz/docs/api/overview"
+Source = "https://github.com/hypernova-core/hypernova-api"
+
+[tool.setuptools]
+# Named, so the examples and tests beside the package are never installed.
+packages = ["hypernova_api"]

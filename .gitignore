@@ -1,0 +1,18 @@
+# The readers' resume tokens: local state, never a fixture.
+account_stream_state.json
+account-stream-state.json
+*.json.tmp
+
+# A key belongs in the environment, so no env file is ever committed.
+.env
+.env.*
+
+__pycache__/
+*.pyc
+node_modules/
+
+# What building or packing a package leaves behind.
+build/
+dist/
+*.egg-info/
+*.tgz

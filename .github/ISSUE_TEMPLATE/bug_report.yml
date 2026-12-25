@@ -1,0 +1,76 @@
+name: Bug report
+description: Report a bug in the Python package, the Node.js package or the MCP server
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. **Never paste an API key** into this issue, not even a revoked one.
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Confirm this is a bug in this repository, not in the API or your account
+      description: Questions about the API, your account or your keys belong in the Hypernova Discord.
+      options:
+        - label: This is a bug in the packages, the examples or the MCP server
+          required: true
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      options:
+        - Python
+        - Node.js
+        - MCP server
+        - An example script
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Describe the bug
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: To reproduce
+      description: The steps or the command you ran.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: snippet
+    attributes:
+      label: Code snippet or output
+      description: The smallest code that shows the bug, and the error it printed. Remove your key and account details first.
+      render: shell
+  - type: input
+    id: request-id
+    attributes:
+      label: Request id
+      description: For a failed call, the `(request id …)` at the end of the error line.
+  - type: input
+    id: commit
+    attributes:
+      label: Commit
+      description: The commit of this repo you installed or cloned.
+    validations:
+      required: true
+  - type: input
+    id: runtime
+    attributes:
+      label: Python or Node.js version
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: OS
+    validations:
+      required: true
