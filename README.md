@@ -2,7 +2,7 @@
 
 The official Python and Node.js packages for the [Hypernova Public API](https://hypernova.xyz/docs/api/overview), with runnable examples on top. Clone the repo, set a read key, and you can list your accounts, read their balance, positions, orders and trades, and watch them change live. With a write key the client also places and cancels orders, and one example places an order when you tell it to.
 
-Each language has one package with no dependencies, and each example is a short file that imports it. To use a package in your own project, [install it pinned to a commit](#use-the-package-in-your-own-code).
+Each language has one package with no dependencies, and each example is a short file that imports it. To use a package in your own project, [install it from PyPI or npm](#use-the-package-in-your-own-code).
 
 | | Python | Node.js |
 | --- | --- | --- |
@@ -145,28 +145,17 @@ order 5f0c2a9e-3b1d-4c7a-9e21-0d6f8a4b7c11 ORDER_STATUS_OPEN
 
 ## Use the package in your own code
 
-The examples run from the clone with nothing installed. To import the package from your own project, install it from this repo with Git, pinned to one commit:
+The examples run from the clone with nothing installed. To use the package in your own project, install it from PyPI or npm:
 
 ```bash
-pip install "git+https://github.com/hypernova-core/hypernova-api@<commit>#subdirectory=python"
+pip install hypernova-api
 ```
 
 ```bash
-npm install "git+https://github.com/hypernova-core/hypernova-api.git#<commit>::path:node"
+npm install hypernova-api
 ```
 
-Put the full 40-character id of the commit you want in place of `<commit>`. This prints the newest one on `main`:
-
-```bash
-git ls-remote https://github.com/hypernova-core/hypernova-api.git main
-```
-
-- Both need `git` on the machine. pip builds the package from the `python` folder at that commit, and npm installs the `node` folder: that is what `#subdirectory=python` and `::path:node` say.
-- npm needs the full id. Given a tag, a branch or a shortened id it loses the `node` folder and the install fails. This needs npm 11.11 or later: the npm that came with Node.js before 24.14.1 ignores `::path:node` and fails.
-- npm 12 refuses packages from Git until the project allows them. Put `allow-git=root` in the `.npmrc` beside your `package.json`, for `npm ci` as well as the install.
-- npm writes the commit into `package.json` and your lockfile, so `npm ci` installs the same code again. In a requirements file, write the pip address as `hypernova-api @ git+https://…`.
-- To move to newer code, install again with a newer commit id.
-- The distribution is named `hypernova-api` in both languages, and the Python import is `hypernova_api`. The packages are not on PyPI or npm, so a bare `pip install hypernova-api` or `npm install hypernova-api` does not get them.
+- The distribution is named `hypernova-api` in both languages, and the Python import is `hypernova_api`.
 - To work on a package itself, install it from a clone by its path instead: `pip install /path/to/hypernova-api/python` or `npm install /path/to/hypernova-api/node`.
 
 Then import it by name, as the examples do:
@@ -384,19 +373,15 @@ Each suite also checks the client against [`contract/openapi.json`](contract/ope
 
 Maintainers only. Merging a pull request never publishes anything: a release starts when a maintainer runs the `Release` workflow from `main`. Each package has its own version, and a run releases only a package whose version is not released yet.
 
-1. Open a pull request that bumps the version of each package that changed, in `python/pyproject.toml`, `node/package.json` or both, and merge it. For the first release of a package, that pull request also changes the install section to `pip install hypernova-api` or `npm install hypernova-api` and removes the note that the package is not on PyPI or npm.
+1. Open a pull request that bumps the version of each package that changed, in `python/pyproject.toml`, `node/package.json` or both, and merge it.
 2. In the **Actions** tab, choose `Release`, then **Run workflow** on `main`.
 3. For each package whose tag, `python-v<version>` or `node-v<version>`, does not exist yet, the workflow builds the package, publishes it to PyPI or npm, and tags the commit with a GitHub Release. A package whose tag exists is skipped. If both tags exist, the run stops: bump a version first.
 
 The workflow publishes through trusted publishing: PyPI and npm accept the workflow itself, so no token is stored in the repo. The two packages are released separately, so a failure in one does not stop the other. If a run fails partway, use **Re-run failed jobs**. A version number can never be reused once published: if a release is wrong, fix it and release the next version.
 
-npm accepts the workflow only for a package that already exists. Before the first npm release, make the repository public, then publish a placeholder by hand from a clone of `main` and allow the workflow to publish. This needs npm 11.15 or later, and two-factor authentication on your npm account. Push no tag:
+npm publishes from the workflow only once it is allowed to. Allow it once, from an account that can publish `hypernova-api`, with npm 11.15 or later and two-factor authentication:
 
 ```bash
-cd node
-npm version 0.0.1 --no-git-tag-version
-npm publish
-git checkout package.json
 npm trust github hypernova-api --file release.yml --repo hypernova-core/hypernova-api --env release --allow-publish
 ```
 

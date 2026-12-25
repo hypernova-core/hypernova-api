@@ -6,7 +6,9 @@ It uses only the Python standard library and needs Python 3.15 or later.
 
 ## Install
 
-The [guide](https://github.com/hypernova-core/hypernova-api#use-the-package-in-your-own-code) says how to install it.
+```bash
+pip install hypernova-api
+```
 
 ## Get a key
 
