@@ -207,7 +207,7 @@ class State:
 
 
 class AccountStreamReader:
-    """Follows the key owner's accounts live, except demo accounts. Call `run()`. `state` holds the last view, which is out of date while `state.stale` is true.
+    """Follows the key owner's accounts live, a demo account only when the key can use it. Call `run()`. `state` holds the last view, which is out of date while `state.stale` is true.
 
     `on_trade(account_id, trade)` gets each fill once per process: a first start also delivers the last 24 hours, and a restart delivers recent fills again, so store them by `tradeId`. `on_ready(state)` follows each snapshot. `on_event(account_id, member, payload)` gets each live event, fills included and repeats not dropped.
     `state_path` is a file that keeps the resume token between runs.
