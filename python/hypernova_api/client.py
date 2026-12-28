@@ -10,7 +10,7 @@ import uuid
 from .config import DEFAULT_BASE_URL, ConfigError, checked_api_key, checked_base_url
 from .errors import ApiError, retry_after_seconds
 
-# The edge and the gateway refuse without a code.
+# The edge's 403 and the gateway's 404 carry no code.
 BARE_REFUSALS = {
     403: "refused at the edge: check that the base URL ends in /api/v1; a restricted location is refused the same way",
     404: "nothing answers at this URL: check that the base URL ends in /api/v1",

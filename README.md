@@ -40,7 +40,7 @@ read -rs HN_API_KEY
 export HN_API_KEY
 ```
 
-The first command waits for you to paste the key and press Enter, and shows nothing while you do. The examples read the key from `HN_API_KEY` and nowhere else. A line ending around the key, as a `.env` file or a stored secret can add, is dropped, and a key that holds any other whitespace is refused without being printed.
+The first command waits for you to paste the key and press Enter, and shows nothing while you do. The examples read the key from `HN_API_KEY` and nowhere else. Whitespace around the key, such as the line ending a `.env` file or a stored secret can add, is dropped, and a key with whitespace inside it is refused without being printed.
 
 They call production, `https://hypernova.xyz/api/v1`, unless `HN_BASE_URL` says otherwise. To use a test environment, set `HN_BASE_URL` to the base URL you were given for it, ending in `/api/v1`, and use a key from that environment. The URL must start with `https://`: the examples refuse to send a key in the clear to anything but this machine.
 
@@ -140,7 +140,7 @@ order 5f0c2a9e-3b1d-4c7a-9e21-0d6f8a4b7c11 ORDER_STATUS_OPEN
 - A LIMIT order priced away from the market rests on the book until it fills or you cancel it, in the app or with `cancel_order`. One priced through the market fills at once. Add `--post-only` to have such an order refused instead; the printed order then says `post-only`.
 - The call is made once and never repeated for you. If it fails, the example tells you to read the order before sending it again: the same command without `--send`. That makes one GetOrder call and sends nothing. It prints the order as recorded, its status, and the reason for a rejection or the price of a fill. When the order reads rejected or cancelled it also says to read the position before you place anything, because a fill may already be booked.
 - A send refused with `already_exists` placed nothing: the id names an order on another account. Run the command without `--send` and `--client-order-id` to preview a new id. An id on another account can also be refused with `failed_precondition`, but that code has other causes too, so it is no reason on its own to take a new id.
-- If GetOrder finds no such order, the placement may still be in progress. The same command with `--send` settles it: it answers the first order when there is one, and places the order when there is not.
+- If GetOrder finds no such order, the placement may still be in progress. The same command with `--send` answers the first order when there is one, and places the order when there is not. If that send is refused, as a `--post-only` one can be, the first can still be recorded and fill: read the order again once well over ten seconds have passed since the last send, because only then does `not_found` mean nothing was placed.
 - A read key is refused with `permission_denied` when it places, and is enough to read an order back.
 
 ## Use the package in your own code
@@ -274,7 +274,7 @@ except ApiError as err:
 
 - The error carries the id as `client_order_id` or `clientOrderId`, and its message names it.
 - GetOrder answers the order in whatever state it is: open, filled, cancelled or rejected. After a failed call, `ORDER_STATUS_REJECTED` or `ORDER_STATUS_CANCELLED` does not prove that nothing traded, because a fill may already be booked: read the position with `get_account_snapshot` before you place anything.
-- `not_found` means no such order is recorded. Straight after a call with no answer the placement can still be in progress, so it is not yet proof that nothing was placed. Sending the same placement again, with the same id and the same order, settles it: it answers the first order when there is one, and places the order when there is not.
+- `not_found` means no such order is recorded. Straight after a call with no answer the placement can still be in progress, so it is not yet proof that nothing was placed. Sending the same placement again, with the same id and the same order, answers the first order when there is one, and places the order when there is not. If it is refused, as a post-only order can be with `POST_ONLY_WOULD_CROSS`, the first can still be recorded and fill: read the order again once well over ten seconds have passed since you last sent it, because only then does `not_found` mean nothing was placed.
 - Never send a placement again under a new id unless you mean to place a second order.
 
 What a second call does for the other writes:
@@ -330,7 +330,7 @@ The [streaming reference](https://hypernova.xyz/docs/api/streaming) is the contr
 - **Refusals.** The reader stops on an end a reconnect cannot change: `unauthenticated` (the key, or an owner who has never held an Assessment or funded account and has no verified identity), `permission_denied` (the stream is not enabled for you) and `failed_precondition` (no account to stream). It also stops on a redirect, and on an HTTP 4xx other than 408 and 429, whether from opening the stream or from a ListTrades call: 404 for a wrong URL, and 403 most often for a base URL that does not end in `/api/v1`, though a restricted location is refused the same way. Everything else is retried.
 - **Watchdog.** A heartbeat arrives every 20 seconds, so 45 seconds with nothing arriving means the path is dead: the reader drops the connection and reconnects.
 - **Resume token.** The token from `ready` is saved only after the snapshot is applied, and the next connect sends only a token the file already holds. When `tradesComplete` is false, the reader first pages ListTrades for every account on the stream and delivers those fills, and only then saves the token. A backfill that is interrupted starts again from the same time on the next connect, even after a restart or when `tradesComplete` is then true. A file that cannot be written stops the reader with the path in the error. Killing the reader is safe at any point for the same reason: a fill delivered just before the kill comes again in the next replay, where your store inserts it once by `tradeId`.
-- **Backfill.** Each ListTrades page is delivered before the next is asked for. A page that comes back full is followed by the next offset even when it says there is no more, because the count is taken before the page is read. A page refused with 429 is asked for again at the same offset after the `Retry-After` it carried, up to five times.
+- **Backfill.** Each ListTrades page is delivered before the next is asked for. A page that comes back full is followed by the next offset even when it says there is no more, because the count is taken before the page is read. A page refused with 429 is asked for again at the same offset after the `Retry-After` it carried, for up to five tries in all.
 - **Fills.** A fill is delivered once by `tradeId`, however often it arrives: the replay reaches back past the token on purpose, so a reconnect repeats recent fills. A fill counts as delivered only when your callback has returned, or for an async callback in Node.js has resolved. One that raises or rejects ends the attempt, and the fill comes again after the reconnect. A fill is never applied to a position or a balance. Those change only when a new sample replaces them, so a fill and the position it changed can arrive in either order.
 - **Orders.** Each `openOrders` list replaces the last. An order closes on a final `order` update or on an `orderCancelled`, which can both arrive for one cancel, and a closed order never returns to the open set. Two open updates for one order can arrive in either order, so when a second one differs from the one held the reader keeps the first and puts the order in the account's `unresolved` set, where it stays until the next `openOrders` list or a final update settles it. The reader never acts on an order. If your adaptation does, read ListOpenOrders before acting on one in that set.
 - **Forward compatibility.** An event the reader does not know is skipped, and unknown fields are ignored. A known payload that is malformed, a frame that is cut short and a connection that ends without the last message all fail the attempt.
@@ -365,7 +365,7 @@ Each suite also checks the client against [`contract/openapi.json`](contract/ope
 
 ## Keep your key safe
 
-- Use a read key unless you place orders. Of the examples, only `place_order` needs a write key, and it sends nothing without `--client-order-id` and `--send`.
+- Use a read key unless you change something: orders, positions or leverage. Of the examples, only `place_order` needs a write key, and it sends nothing without `--client-order-id` and `--send`.
 - Keep the key in the environment. Do not paste it into a command line, a file in this repo, a commit, an issue or a chat with an AI assistant.
 - Revoke a key in **Settings → API Keys** as soon as you stop using it.
 
@@ -393,4 +393,4 @@ Found a bug or want a feature? Open an issue. Refer to [CONTRIBUTING.md](CONTRIB
 
 ## Help
 
-Ask in the [Hypernova Discord](https://discord.gg/PBvZbvRTrN). For a failed call, include its request id and never the key. The examples print the id at the end of the error line, as `(request id …)`, whenever the server sent one; it is the `X-Request-Id` response header.
+Ask in the [Hypernova Discord](https://discord.gg/PBvZbvRTrN). For a failed call, include its request id and never the key. The examples print the id in the error line, as `(request id …)`, whenever the server sent one; it is the `X-Request-Id` response header.
