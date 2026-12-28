@@ -1,0 +1,35 @@
+version: 2
+updates:
+  # Only mcp/ has dependencies: the Python and Node.js packages use the standard library alone.
+  - package-ecosystem: "npm"
+    directory: "/mcp"
+    schedule:
+      interval: "weekly"
+      day: "saturday"
+      time: "08:00"
+      timezone: "Europe/London"
+    # A compromised release has a week to be pulled. Security updates do not wait.
+    cooldown:
+      default-days: 7
+    groups:
+      # Majors stay individual.
+      npm-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "saturday"
+      time: "08:00"
+      timezone: "Europe/London"
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        patterns:
+          - "*"
