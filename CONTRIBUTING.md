@@ -4,7 +4,7 @@ Thanks for helping with the Hypernova API packages. For now we take issues, not 
 
 ## Report a bug
 
-Open an issue with what you ran, what you expected and what happened, and the package and version you used. For a failed call, include its request id, the `(request id …)` at the end of the error line. Never include your key.
+Open an issue with what you ran, what you expected and what happened, and the package and version you used. For a failed call, include its request id, the `(request id …)` in the error line. Never include your key.
 
 ## Request a feature
 
