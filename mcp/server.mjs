@@ -168,7 +168,7 @@ const TOOLS = [
   {
     name: 'PlaceOrder',
     title: 'Place order',
-    description: `Places one order on a trading account. ${NEEDS_WRITE_KEY} It acts at once: a MARKET order, or a LIMIT that crosses the book, fills during the call. Mint a new UUID as clientOrderId for each order. ${RETRY_SAME_ID} LIMIT needs price, STOP_MARKET needs triggerPrice, and TAKE_PROFIT and STOP_LOSS need positionId and triggerPrice. To reduce or close a position, send reduceOnly true with its positionId, the side opposite the position and the quantity to close. A price must be a multiple of the market's tickSize and the quantity a multiple of its lotSize, both from ListMarkets. An order worth less than $10 may be refused unless it is reduce-only.`,
+    description: `Places one order on a trading account. ${NEEDS_WRITE_KEY} It acts at once: a MARKET order, or a LIMIT that crosses the book, fills during the call. Mint a new UUID as clientOrderId for each order. ${RETRY_SAME_ID} LIMIT needs price, STOP_MARKET needs triggerPrice, and TAKE_PROFIT and STOP_LOSS need positionId and triggerPrice. To reduce or close a position, send reduceOnly true with its positionId, the side opposite the position and the quantity to close. A price must be a multiple of the market's tickSize and the quantity a multiple of its lotSize, both from ListMarkets. An order worth less than $10 is refused unless it is reduce-only, a TAKE_PROFIT, a STOP_LOSS or a MARKET order placed as a position's reduce-only exit.`,
     input: {
       accountId,
       clientOrderId,
@@ -233,7 +233,7 @@ const TOOLS = [
   {
     name: 'CloseAllPositions',
     title: 'Close all positions',
-    description: `Closes every open position on the account at market, with no slippage cap. ${NEEDS_WRITE_KEY} It does not cancel open orders, so a resting order can open a position afterwards: call CancelAllOrders first. If it answers failed_precondition it closed what it could: call it again, then check GetAccountSnapshot. Sent again, it also closes positions opened since the first call.`,
+    description: `Closes every open position on the account at market, with no slippage cap. ${NEEDS_WRITE_KEY} It does not cancel open orders, so a resting order can open a position afterwards: call CancelAllOrders first. If it answers failed_precondition with no errorKind, it closed what it could: call it again, then check GetAccountSnapshot. With kind ACCOUNT_NOT_ACTIVE it closed nothing, because the account is not ACCOUNT_STATE_ACTIVE, and a repeat is refused too while it stays so. Sent again, it also closes positions opened since the first call.`,
     input: { accountId },
     write: {},
   },
