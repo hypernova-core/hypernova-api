@@ -78,7 +78,7 @@ The client has a method for each write procedure: PlaceOrder, ModifyOrder, Cance
 
 ## Check your changes
 
-Both suites run offline against a local fake and need no key:
+The three suites run against a local fake and need no key; only `npm ci` uses the network:
 
 ```bash
 (cd python && python3 -m unittest)
