@@ -54,7 +54,7 @@ body:
     id: request-id
     attributes:
       label: Request id
-      description: For a failed call, the `(request id …)` at the end of the error line.
+      description: For a failed call, the `(request id …)` in the error line.
   - type: input
     id: commit
     attributes:
