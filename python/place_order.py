@@ -45,8 +45,9 @@ def read_back(client, account_id, client_order_id):
         if err.code != "not_found":
             raise
         sys.exit(
-            f"{err}\nNo order {client_order_id} is recorded. A placement that got no answer can still be in progress: "
-            "the same command with --send settles it, by answering the first order or placing it."
+            f"{err}\nNo order {client_order_id} is recorded. Well over ten seconds after the last send, that means nothing was placed. "
+            "Before then the placement can still be in progress: read the order again later, or run the same command with --send, "
+            "which answers the first order or places it."
         )
     # Printed as the preview prints it, so an id that belongs to another order shows.
     print(described(order, account_id))

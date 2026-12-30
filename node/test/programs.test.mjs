@@ -329,8 +329,9 @@ test('place-order.mjs says an order that is not recorded may still be on its way
   assert.equal(
     result.stderr,
     'not_found: GetOrder: order not found\n' +
-      'No order id-1 is recorded. A placement that got no answer can still be in progress: ' +
-      'the same command with --send settles it, by answering the first order or placing it.\n',
+      'No order id-1 is recorded. Well over ten seconds after the last send, that means nothing was placed. ' +
+      'Before then the placement can still be in progress: read the order again later, or run the same command with --send, ' +
+      'which answers the first order or places it.\n',
   );
   assert.deepEqual([other.stderr, other.status], ['resource_exhausted: GetOrder: rate limit exceeded\n', 1]);
 });

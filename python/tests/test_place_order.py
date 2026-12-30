@@ -156,8 +156,9 @@ class PlaceOrderTest(unittest.TestCase):
         self.assertEqual("", printed)
         self.assertEqual(
             "not_found: GetOrder: order not found\n"
-            "No order id-1 is recorded. A placement that got no answer can still be in progress: "
-            "the same command with --send settles it, by answering the first order or placing it.",
+            "No order id-1 is recorded. Well over ten seconds after the last send, that means nothing was placed. "
+            "Before then the placement can still be in progress: read the order again later, or run the same command with --send, "
+            "which answers the first order or places it.",
             stopped,
         )
         self.assertEqual("resource_exhausted: GetOrder: rate limit exceeded", throttled)
